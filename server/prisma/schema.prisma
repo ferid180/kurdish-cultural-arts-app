@@ -1,0 +1,79 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("EDITOR") // ADMIN or EDITOR
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  date        DateTime
+  location    String
+  category    String
+  mediaUrl    String?
+  translations EventTranslation[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model EventTranslation {
+  id          String @id @default(cuid())
+  eventId     String
+  language    String // ku-latn, ku-arab, tr, en
+  title       String
+  description String
+  event       Event  @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, language])
+}
+
+model Article {
+  id           String               @id @default(uuid())
+  mediaUrl     String?
+  translations ArticleTranslation[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+}
+
+model ArticleTranslation {
+  id          String  @id @default(cuid())
+  articleId   String
+  language    String // ku-latn, ku-arab, tr, en
+  title       String
+  content     String
+  article     Article @relation(fields: [articleId], references: [id])
+
+  @@unique([articleId, language])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  type        String   // image, video
+  url         String
+  translations MediaTranslation[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MediaTranslation {
+  id          String @id @default(cuid())
+  mediaId     String
+  language    String // ku-latn, ku-arab, tr, en
+  title       String
+  description String?
+  media       Media  @relation(fields: [mediaId], references: [id])
+
+  @@unique([mediaId, language])
+}

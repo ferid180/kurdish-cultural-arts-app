@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: kurdish-arts-db
+    restart: always
+    environment:
+      POSTGRES_USER: ferid
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: kurdish_arts
+    ports:
+      - "5432:5432"
+
+  server:
+    build: ./server
+    container_name: kurdish-arts-server
+    ports:
+      - "5001:5001"
+    environment:
+      DATABASE_URL: "postgresql://ferid:password@db:5432/kurdish_arts?schema=public"
+    depends_on:
+      - db
+
+  client:
+    build: ./client
+    container_name: kurdish-arts-client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
